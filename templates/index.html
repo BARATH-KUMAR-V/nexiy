@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nexiy — Multimodal AI OS</title>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/nexiy.css">
+</head>
+<body>
+
+<!-- SIDEBAR NAV -->
+<nav id="sidenav">
+  <div class="nav-logo">
+    <div class="nav-logo-mark">
+      <svg viewBox="0 0 32 32" fill="none">
+        <circle cx="16" cy="16" r="13" stroke="#8B5CF6" stroke-width="1.5"/>
+        <circle cx="16" cy="16" r="4" fill="#8B5CF6" opacity="0.5"/>
+        <circle cx="16" cy="16" r="2" fill="#8B5CF6"/>
+        <line x1="16" y1="3" x2="16" y2="8" stroke="#8B5CF6" stroke-width="1.5"/>
+        <line x1="16" y1="24" x2="16" y2="29" stroke="#8B5CF6" stroke-width="1.5"/>
+        <line x1="3" y1="16" x2="8" y2="16" stroke="#8B5CF6" stroke-width="1.5"/>
+        <line x1="24" y1="16" x2="29" y2="16" stroke="#8B5CF6" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <span class="nav-logo-text">Nexiy</span>
+  </div>
+
+  <div class="nav-links">
+    <button class="nl active" id="nl-workspace" onclick="goPage('workspace')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      <span>Workspace</span>
+    </button>
+    <button class="nl" id="nl-analytics" onclick="goPage('analytics')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <span>Analytics</span>
+    </button>
+  </div>
+
+  <div class="nav-status-block">
+    <div class="nsb-row" id="ns-voice"><div class="nsb-dot" id="nsd-v"></div><span>Voice</span></div>
+    <div class="nsb-row" id="ns-cam"><div class="nsb-dot" id="nsd-c"></div><span>Camera</span></div>
+    <div class="nsb-row active"><div class="nsb-dot on"></div><span>AI Brain</span></div>
+  </div>
+
+  <div class="nav-controls">
+    <button class="nc-btn" id="nbv" onclick="toggleVoice()" title="Toggle voice">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/></svg>
+    </button>
+    <button class="nc-btn on" id="nbc" onclick="toggleCam()" title="Toggle camera">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+    </button>
+  </div>
+</nav>
+
+<!-- TOAST FEED (top right) -->
+<div id="toast-feed"></div>
+
+<!-- ══════ PAGE 1: WORKSPACE ══════ -->
+<div id="page-workspace" class="page active">
+
+  <div class="cam-stage">
+    <div class="cam-container">
+      <img id="camimg" src="" alt="" style="display:none">
+      <div class="cam-empty" id="cam-empty">
+        <div class="ce-ring"></div>
+        <p>Camera initializing...</p>
+        <small>Show ☝️ index finger to move cursor anywhere</small>
+      </div>
+
+      <!-- Gesture HUD overlay (top-left) -->
+      <div class="cam-float float-tl" id="g-float" style="opacity:0;transition:opacity .25s">
+        <span id="gf-ico" style="font-size:22px"></span>
+        <div>
+          <div id="gf-type" style="font-size:9px;text-transform:uppercase;letter-spacing:.1em;opacity:.5;color:#8B5CF6"></div>
+          <div id="gf-lbl" style="font-size:13px;font-weight:600;color:#fff"></div>
+        </div>
+      </div>
+
+      <!-- Cursor active (top-right) -->
+      <div class="cam-float float-tr cursor-badge" id="cursor-badge" style="opacity:0;transition:opacity .25s">
+        <div class="cb-pulse"></div><span>CURSOR</span>
+      </div>
+
+      <!-- Two hands (bottom center) -->
+      <div class="cam-float float-bc two-badge" id="two-badge" style="opacity:0;transition:opacity .25s">
+        🙌 TWO HANDS
+      </div>
+
+      <!-- Emergency stop flash -->
+      <div class="emergency-overlay" id="emergency-ov" style="opacity:0;transition:opacity .3s">
+        <div class="eo-inner">⚠ EMERGENCY STOP</div>
+      </div>
+    </div>
+
+    <!-- Voice orb floating (bottom-left of camera) -->
+    <div class="voice-orb-float">
+      <div class="vof-ring" id="vof-ring"></div>
+      <div class="vof-orb" id="vof-orb">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/></svg>
+      </div>
+      <div class="vof-info">
+        <div class="vof-heard" id="vof-heard">Say anything...</div>
+        <div class="vof-status" id="vof-status">Initializing</div>
+      </div>
+    </div>
+
+    <!-- Nexiy speak bubble (top center) -->
+    <div class="nexiy-bubble" id="nexiy-bubble" style="opacity:0;transition:opacity .3s">
+      <div class="nxb-body">
+        <span class="nxb-ic">◈</span>
+        <span id="nxb-text"></span>
+      </div>
+    </div>
+
+    <!-- Instant answer panel (right side) -->
+    <div class="answer-panel" id="answer-panel" style="opacity:0;pointer-events:none;transition:opacity .3s">
+      <div class="ap-hd"><span>🧠</span><span>Nexiy knows</span></div>
+      <div id="ap-body" class="ap-body"></div>
+    </div>
+  </div>
+
+  <!-- Command dock (bottom) -->
+  <div class="cmd-dock">
+    <div class="dock-inner">
+      <div class="dock-input-row">
+        <svg style="width:16px;height:16px;flex-shrink:0;color:#8B5CF6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <input id="dock-inp" type="text" placeholder="Ask anything · Give a command · 'Who is Elon Musk?' · 'Open WhatsApp message Sam hi'" onkeydown="if(event.key==='Enter')dockSend()">
+        <kbd class="enter-hint">↵</kbd>
+      </div>
+      <div class="dock-pills">
+        <button class="dp" onclick="run('hello nexiy')">◈ Hey Nexiy</button>
+        <button class="dp" onclick="run('open youtube')">▶ YouTube</button>
+        <button class="dp" onclick="run('open whatsapp')">💬 WhatsApp</button>
+        <button class="dp" onclick="run('compose email')">✉ Email</button>
+        <button class="dp" onclick="run('take screenshot')">📸 Screenshot</button>
+        <button class="dp" onclick="run('who is the prime minister of india')">🔍 PM India</button>
+        <button class="dp" onclick="run('show time')">🕐 Time</button>
+        <button class="dp" onclick="run('volume up')">🔊 Vol+</button>
+        <button class="dp" onclick="run('new tab')">➕ Tab</button>
+        <button class="dp" onclick="run('play pause')">⏯ Play</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mini log feed (bottom right, fades) -->
+  <div class="mini-log" id="mini-log"></div>
+
+</div>
+
+<!-- ══════ PAGE 2: ANALYTICS ══════ -->
+<div id="page-analytics" class="page" style="display:none">
+  <div class="analytics-wrap">
+
+    <!-- STATS ROW -->
+    <div class="stat-bento">
+      <div class="sb-card"><div class="sbc-val" id="sb-total">0</div><div class="sbc-lbl">Tasks done</div></div>
+      <div class="sb-card"><div class="sbc-val cyan" id="sb-voice">0</div><div class="sbc-lbl">Voice cmds</div></div>
+      <div class="sb-card"><div class="sbc-val violet" id="sb-gesture">0</div><div class="sbc-lbl">Gestures</div></div>
+      <div class="sb-card"><div class="sbc-val amber" id="sb-manual">0</div><div class="sbc-lbl">Manual</div></div>
+      <div class="sb-card"><div class="sbc-val green" id="sb-cache">—</div><div class="sbc-lbl">Cache hit %</div></div>
+      <div class="sb-card"><div class="sbc-val" id="sb-uptime">00:00</div><div class="sbc-lbl">Uptime</div></div>
+    </div>
+
+    <!-- MAIN BENTO -->
+    <div class="main-bento">
+
+      <!-- Full log -->
+      <div class="bcard bc-log">
+        <div class="bc-hd">
+          <span class="bc-title">Execution log <span class="bc-sub">· L3 · SQLite backed</span></span>
+          <div class="live-ind"><div class="li-dot"></div>Live</div>
+          <button class="bc-clear" onclick="clearLog()">Clear</button>
+        </div>
+        <div class="log-body" id="log-body">
+          <div class="log-zero">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <p>No tasks yet</p><small>Commands appear here instantly</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right stack -->
+      <div class="right-stack">
+
+        <!-- Gesture dictionary -->
+        <div class="bcard bc-gestures">
+          <div class="bc-hd">
+            <span class="bc-title">Gestures</span>
+            <div class="gd-switch">
+              <button class="gds active" id="gds1" onclick="showGTab(1)">☝ One</button>
+              <button class="gds" id="gds2" onclick="showGTab(2)">🙌 Two</button>
+            </div>
+          </div>
+          <input class="gd-filter" type="text" placeholder="Search..." oninput="filterG(this.value)">
+          <div class="gd-grid" id="gd1">
+            <div class="gc" id="gc-point" data-n="point cursor move"><div class="gs">☝️</div><div class="gn">Point</div><div class="ga">Cursor</div></div>
+            <div class="gc" id="gc-pinch" data-n="pinch click"><div class="gs">🤏</div><div class="gn">Pinch</div><div class="ga">Click</div></div>
+            <div class="gc" id="gc-mid_pinch" data-n="mid pinch right"><div class="gs">🤌</div><div class="gn">Mid-pinch</div><div class="ga">R-click</div></div>
+            <div class="gc" id="gc-peace" data-n="peace tab"><div class="gs">✌️</div><div class="gn">Peace</div><div class="ga">Switch tab</div></div>
+            <div class="gc" id="gc-three" data-n="three new tab"><div class="gs">🤟</div><div class="gn">3 fingers</div><div class="ga">New tab</div></div>
+            <div class="gc" id="gc-open_palm" data-n="palm scroll"><div class="gs">🖐</div><div class="gn">Palm</div><div class="ga">Scroll↓</div></div>
+            <div class="gc" id="gc-fist" data-n="fist play pause"><div class="gs">✊</div><div class="gn">Fist</div><div class="ga">Play/Pause</div></div>
+            <div class="gc" id="gc-thumbs_up" data-n="thumbs up confirm enter"><div class="gs">👍</div><div class="gn">Thumbs+</div><div class="ga">Confirm</div></div>
+            <div class="gc" id="gc-thumbs_down" data-n="thumbs down close"><div class="gs">👎</div><div class="gn">Thumbs−</div><div class="ga">Close tab</div></div>
+            <div class="gc" id="gc-shaka" data-n="shaka launcher win"><div class="gs">🤙</div><div class="gn">Shaka</div><div class="ga">Launcher</div></div>
+            <div class="gc" id="gc-rock" data-n="rock volume"><div class="gs">🤘</div><div class="gn">Rock</div><div class="ga">Vol+</div></div>
+            <div class="gc" id="gc-ok" data-n="ok screenshot"><div class="gs">👌</div><div class="gn">OK</div><div class="ga">Screenshot</div></div>
+          </div>
+          <div class="gd-grid" id="gd2" style="display:none">
+            <div class="gc" id="gc-both_open" data-n="both open fullscreen"><div class="gs">🙌</div><div class="gn">Both palms</div><div class="ga">Fullscreen</div></div>
+            <div class="gc danger" id="gc-both_fist" data-n="emergency stop"><div class="gs">✊✊</div><div class="gn">Both fists</div><div class="ga">STOP ALL</div></div>
+            <div class="gc" id="gc-both_peace" data-n="both peace split"><div class="gs">✌️✌️</div><div class="gn">Both peace</div><div class="ga">Split screen</div></div>
+            <div class="gc" id="gc-palm_fist" data-n="palm fist desktop"><div class="gs">🖐✊</div><div class="gn">Palm+fist</div><div class="ga">Desktop</div></div>
+            <div class="gc" id="gc-fist_wave" data-n="fist wave close"><div class="gs">✊👋</div><div class="gn">Fist+wave</div><div class="ga">Close app</div></div>
+            <div class="gc" id="gc-stop_three" data-n="stop three task view"><div class="gs">🤚🤟</div><div class="gn">Stop+three</div><div class="ga">Task view</div></div>
+            <div class="gc" id="gc-both_thumbs" data-n="both thumbs confirm"><div class="gs">👍👍</div><div class="gn">Both thumbs</div><div class="ga">Confirm</div></div>
+            <div class="gc" id="gc-point_fist" data-n="point fist right click"><div class="gs">☝️✊</div><div class="gn">Point+fist</div><div class="ga">R-click</div></div>
+            <div class="gc" id="gc-both_pinch" data-n="both pinch drag drop"><div class="gs">🤏🤏</div><div class="gn">Both pinch</div><div class="ga">Drag&drop</div></div>
+            <div class="gc" id="gc-two_points" data-n="two points resize"><div class="gs">☝️☝️</div><div class="gn">2 points</div><div class="ga">Resize</div></div>
+          </div>
+        </div>
+
+        <!-- Health card -->
+        <div class="bcard bc-health">
+          <div class="bc-hd"><span class="bc-title">System layers</span></div>
+          <div class="health-grid">
+            <div class="hg-row"><span class="hg-lbl">L1 Voice</span><div class="hg-bar"><div class="hg-fill cyan" id="hf-voice" style="width:0%"></div></div><span class="hg-val" id="hv-voice">—</span></div>
+            <div class="hg-row"><span class="hg-lbl">L1 Camera</span><div class="hg-bar"><div class="hg-fill violet" id="hf-cam" style="width:0%"></div></div><span class="hg-val" id="hv-cam">—</span></div>
+            <div class="hg-row"><span class="hg-lbl">L2 Cache</span><div class="hg-bar"><div class="hg-fill green" id="hf-cache" style="width:0%"></div></div><span class="hg-val" id="hv-cache">—</span></div>
+            <div class="hg-row"><span class="hg-lbl">L3 Exec</span><div class="hg-bar"><div class="hg-fill cyan" id="hf-exec" style="width:95%"></div></div><span class="hg-val" id="hv-exec">Idle</span></div>
+            <div class="hg-row"><span class="hg-lbl">L4 TTS</span><div class="hg-bar"><div class="hg-fill violet" id="hf-tts" style="width:90%"></div></div><span class="hg-val">Online</span></div>
+            <div class="hg-row"><span class="hg-lbl">L5 SQLite</span><div class="hg-bar"><div class="hg-fill green" id="hf-db" style="width:95%"></div></div><span class="hg-val">Active</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/static/js/nexiy.js"></script>
+</body>
+</html>
