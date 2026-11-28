@@ -1,12 +1,12 @@
-# Nexiy - Multimodal AI Operating Agent 🤖🖐️🎙️
+# Nexiy - Multimodal AI Operating Agent
 
-**Nexiy** is a Jarvis-class Multimodal AI Operating Agent designed to translate human intent—expressed through voice, hand gestures, gaze, or text—into fully executed digital workflows across Windows operating systems.
+**Nexiy** is a Multimodal AI Operating Agent designed to translate human intent—expressed through voice, hand gestures, gaze, or text—into fully executed digital workflows across Windows operating systems.
 
 Unlike conventional voice assistants that only retrieve web answers, Nexiy autonomously controls applications, composes and sends messages, manipulates system parameters, and logs actions—all hands-free.
 
 ---
 
-## 🌟 Key Features
+##  Key Features
 
 * **Multimodal Input Processing**: Concurrently processes speech, 22 distinct hand gestures, and typed input without interface locking.
 * **5-Layer Architecture**: Robust modular design built across Perception (L1), Intent (L2), Execution (L3), Feedback (L4), and Memory (L5).
@@ -19,7 +19,7 @@ Unlike conventional voice assistants that only retrieve web answers, Nexiy auton
 
 ---
 
-## 🏗️ System Architecture
+##  System Architecture
 
 Nexiy operates on a decoupled 5-layer stack designed for maximum execution reliability and extensible edge deployment:
 
@@ -49,7 +49,7 @@ Nexiy operates on a decoupled 5-layer stack designed for maximum execution relia
 
 ---
 
-## 🖐️ Gesture Dictionary
+##  Gesture Dictionary
 
 Nexiy supports 22 hand gestures with built-in confidence gating (3 consecutive frames @ 80% threshold) and a 1.5s cooldown buffer:
 
@@ -72,7 +72,7 @@ Nexiy supports 22 hand gestures with built-in confidence gating (3 consecutive f
 
 ---
 
-## 📂 Repository Structure
+##  Repository Structure
 
 ```
 nexiy/
@@ -102,7 +102,7 @@ nexiy/
 
 ---
 
-## 🚀 Quick Start & Installation
+##  Quick Start & Installation
 
 ### Prerequisites
 
@@ -161,7 +161,7 @@ http://localhost:5000
 
 ---
 
-## 📌 Roadmap
+##  Roadmap
 
 * [x] **Phase 1**: Five-layer core architecture, MediaPipe v2 gesture control, Google STT integration, and glassmorphic UI dashboard.
 * [ ] **Phase 2**: Local LLM integration (Phi-3 Mini 4K GGUF), browser automation via Playwright, and pyautogui screen-diff completion detection.
@@ -170,15 +170,3 @@ http://localhost:5000
 
 ---
 
-## 📄 Certificate & Academic Context
-
-* **Project Title**: Nexiy - Multimodal AI Operating Agent
-* **Course Code**: 23CS47C - System Modeling Projects
-* **Author**: Barath B (2312___)
-* **Institution**: National Engineering College, Kovilpatti (Affiliated to Anna University, Chennai)
-
----
-
-## 📜 License
-
-This project is released under the [MIT License](https://www.google.com/search?q=LICENSE). Third-party modules remain subject to their respective open-source licenses (MediaPipe: Apache 2.0, Flask: BSD).
